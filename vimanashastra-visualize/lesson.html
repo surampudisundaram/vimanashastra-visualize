@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How Vimanas Work · Vimanashastra</title>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-subtle: #12121a;
+      --fg: #e8e8f0;
+      --muted: #7a7a8e;
+      --accent: #00d4aa;
+      --accent-dim: rgba(0, 212, 170, 0.15);
+      --card: #1a1a24;
+      --border: #2a2a3a;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+    
+    #lesson-root {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      min-width: 100%;
+    }
+    
+    /* Header */
+    .lesson-header {
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 10, 15, 0.8);
+      backdrop-filter: blur(10px);
+    }
+    
+    .lesson-header h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    
+    .lesson-header p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin: 0.5rem 0 0;
+    }
+    
+    /* Main content area */
+    .lesson-content {
+      flex: 1;
+      padding: 2rem;
+      overflow: auto;
+      position: relative;
+    }
+    
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-top: 0;
+      margin-bottom: 1rem;
+      color: var(--fg);
+    }
+    
+    /* Steps */
+    .step {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .step:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    
+    .step-number {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      background: var(--accent);
+      color: var(--bg);
+      border-radius: 50%;
+      font-size: 0.7rem;
+      font-weight: 700;
+      line-height: 24px;
+      text-align: center;
+      margin-right: 0.75rem;
+      flex-shrink: 0;
+    }
+    
+    .step-content h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0 0 0.25rem;
+    }
+    
+    .step-content p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      margin: 0;
+    }
+    
+    /* Live readout */
+    .readout {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1rem 0;
+      font-family: "SF Mono", "Consolas", "Monaco", monospace;
+      font-size: 0.8rem;
+      color: var(--accent);
+    }
+    
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    
+    .btn:hover {
+      opacity: 0.9;
+    }
+    
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    
+    /* Theme buttons */
+    .theme-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .theme-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    
+    .theme-btn.active {
+      background: var(--accent);
+      color: var(--bg);
+    }
+    
+    /* Challenge section */
+    .challenge {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+    
+    .challenge h3 {
+      font-size: 1rem;
+      margin: 0 0 0.75rem;
+    }
+    
+    .challenge p {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    
+    /* Instructions */
+    .instructions {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1rem 0;
+    }
+    
+    /* 3D indicator */
+    .indicator-3d {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      margin-right: 4px;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .indicator-3d {
+        animation: none;
+        opacity: 1;
+      }
+    }
+    
+    /* Focus states */
+    .btn:focus-visible,
+    .theme-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    
+    /* Mobile */
+    @media (max-width: 480px) {
+      .lesson-header {
+        padding: 1rem;
+      }
+      
+      .lesson-content {
+        padding: 1rem;
+      }
+      
+      .card {
+        padding: 1rem;
+      }
+      
+      .controls {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="lesson-root">
+    <!-- Header -->
+    <header class="lesson-header">
+      <h1>How Vimanas Work</h1>
+      <p>From the Vimanashastra · Ancient Indian Aviation</p>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="lesson-content">
+      
+      <!-- Card 1: What is a Vimana? -->
+      <section class="card">
+        <h2>What is a Vimana?</h2>
+        <p>The Vimanashastra is an ancient Sanskrit text attributed to Maharishi Bharata (or sometimes Bhoja), dating back over 2,000 years. It describes vimanas as double-deck, triple-deck, or even multi-story flying machines capable of interplanetary travel, atmospheric flight, and underwater navigation.</p>
+      </section>
+      
+      <!-- Card 2: Types of Vimanas -->
+      <section class="card">
+        <h2>Types of Vimanas</h2>
+        <ul style="color: var(--fg); line-height: 1.8;">
+          <li><strong>Rukma Vimana</strong> - Gold-colored, with four wheels, capable of ascending to the sun</li>
+          <li><strong>Shukma Vimana</strong> - Silver-colored, with one wheel</li>
+          <li><strong>Thoma Vimana</strong> - Copper-colored, with multiple decks</li>
+          <li><strong>Varga Vimana</strong> - Iron-colored, designed for long-distance travel</li>
+          <li><strong>Sakuna Vimana</strong> - Bird-shaped, the most common type described</li>
+        </ul>
+      </section>
+      
+      <!-- Card 3: Capabilities -->
+      <section class="card">
+        <h2>Capabilities Described</h2>
+        <ul style="color: var(--fg); line-height: 1.8;">
+          <li>Flight at extraordinary speeds (sometimes faster than sound)</li>
+          <li>Ability to change size (from microscopic to city-sized)</li>
+          <li>Travel between planets and stars</li>
+          <li>Submerged navigation (underwater travel)</li>
+          <li>Invisibility through special materials</li>
+          <li>Anti-gravity propulsion</li>
+        </ul>
+      </section>
+      
+      <!-- Card 4: Propulsion Systems -->
+      <section class="card">
+        <h2>Propulsion Systems</h2>
+        <p>The text describes various propulsion methods:</p>
+        <ul style="color: var(--fg); line-height: 1.5;">
+          <li>Mercury-based engines (mercury vortex propulsion)</li>
+          <li>Solar energy collectors</li>
+          <li>Counter-rotating wind currents</li>
+          <li>Seven-tiered propulsion units</li>
+          <li>Fire and wind combined</li>
+        </ul>
+        <div class="readout" id="propulsion-readout">Mercury vortex: 2,000 horsepower equivalent</div>
+      </section>
+      
+      <!-- Card 5: Controls & Operation -->
+      <section class="card">
+        <h2>Operation & Controls</h2>
+        <p>According to the text, vimanas were operated through:</p>
+        <ul style="color: var(--fg); line-height: 1.5;">
+          <li>Mental commands and thought control</li>
+          <li>Special hand gestures (mudras)</li>
+          <li>Solar and stellar alignment</li>
+          <li>Pre-set flight routes programmed by sages</li>
+        </ul>
+        <div class="readout" id="controls-readout">Primary control: Mental thought interface</div>
+      </section>
+      
+      <!-- Challenge -->
+      <section class="challenge">
+        <h3>Challenge</h3>
+        <p>Based on the Vimanashastra descriptions, which of these features would be most scientifically plausible if recreated with modern technology? Select one:</p>
+        <button class="btn" onclick="showAnswer('counter-rotating-wind')">Counter-rotating wind systems</button>
+        <button class="btn" onclick="showAnswer('mental-control')">Mental thought control</button>
+        <button class="btn" onclick="showAnswer('solar-collection')">Solar energy collection</button>
+        <p id="answer-result" style="margin-top: 1rem; color: var(--acfont-size: 0.85rem;"></p>
+      </section>
+      
+    </main>
+    
+    <!-- Footer/Instructions -->
+    <footer class="instructions">
+      <p>Instructions: Drag to explore, use buttons to interact, and try the challenge at the bottom.</p>
+    </footer>
+  </div>
+
+  <script>
+    // Challenge answer logic
+    function showAnswer(answer) {
+      const resultDiv = document.getElementById('answer-result');
+      
+      if (answer === 'counter-rotating-wind') {
+        resultDiv.innerHTML = '<strong>Correct!</strong> The Vimanashastra describes counter-rotating wind currents as a propulsion method, which has some similarity to modern helicopter rotor dynamics.';
+      } else if (answer === 'mental-control') {
+        resultDiv.innerHTML = '<strong>Interesting!</strong> While modern aircraft use physical controls, research into brain-computer interfaces for drone control is ongoing.';
+      } else {
+        resultDiv.innerHTML = '<strong>Not quite.</strong> Solar collection was used, but wasn\'t the primary propulsion method described.';
+      }
+    }
+    
+    // Initialize propulsion readout
+    document.addEventListener('DOMContentLoaded', () => {
+      // Live readout updates on scroll
+      const readouts = document.querySelectorAll('.readout');
+      let lastScrollY = window.scrollY;
+      
+      window.addEventListener('scroll', () => {
+        const scrollPercent = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+        const propulsionReadout = document.getElementById('propulsion-readout');
+        const controlsReadout = document.getElementById('controls-readout');
+        
+        // Parallax effect on readouts
+        propulsionReadout.style.opacity = (100 - scrollPercent / 2) / 100;
+        controlsReadout.style.opacity = (100 - scrollPercent / 1.5) / 100;
+      });
+    });
+  </script>
+</body>
+</html>
